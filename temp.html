@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องมือแปลงหน่วยอุณหภูมิ</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for a nice, readable font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Apply the Kanit font to the entire page */
+        body {
+            font-family: 'Kanit', sans-serif;
+        }
+        /* Style for number input to remove spinners in some browsers */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+        input[type=number] {
+          -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-2xl bg-gray-800 rounded-2xl shadow-2xl p-8 space-y-8">
+        
+        <!-- Header Section -->
+        <div>
+            <h1 class="text-4xl font-bold text-center text-cyan-400">เครื่องมือแปลงหน่วยอุณหภูมิ</h1>
+            <p class="text-center text-gray-400 mt-2">กรอกตัวเลขในช่องใดก็ได้ แล้วค่าในช่องอื่นจะถูกคำนวณโดยอัตโนมัติ</p>
+        </div>
+
+        <!-- Converter Inputs Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Celsius Input -->
+            <div class="space-y-2">
+                <label for="celsius" class="text-lg font-medium text-gray-300">องศาเซลเซียส (°C)</label>
+                <input type="number" id="celsius" oninput="convert('celsius')" class="w-full bg-gray-700 text-white text-2xl p-3 rounded-lg border-2 border-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+            </div>
+
+            <!-- Fahrenheit Input -->
+            <div class="space-y-2">
+                <label for="fahrenheit" class="text-lg font-medium text-gray-300">องศาฟาเรนไฮต์ (°F)</label>
+                <input type="number" id="fahrenheit" oninput="convert('fahrenheit')" class="w-full bg-gray-700 text-white text-2xl p-3 rounded-lg border-2 border-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+            </div>
+
+            <!-- Kelvin Input -->
+            <div class="space-y-2">
+                <label for="kelvin" class="text-lg font-medium text-gray-300">เคลวิน (K)</label>
+                <input type="number" id="kelvin" oninput="convert('kelvin')" class="w-full bg-gray-700 text-white text-2xl p-3 rounded-lg border-2 border-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+            </div>
+
+            <!-- Réaumur Input -->
+            <div class="space-y-2">
+                <label for="reaumur" class="text-lg font-medium text-gray-300">องศาโรเมอร์ (°Ré)</label>
+                <input type="number" id="reaumur" oninput="convert('reaumur')" class="w-full bg-gray-700 text-white text-2xl p-3 rounded-lg border-2 border-gray-600 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 transition">
+            </div>
+        </div>
+
+        <!-- Formulas Section -->
+        <div class="pt-6 border-t border-gray-700">
+             <h2 class="text-2xl font-semibold text-center text-cyan-400 mb-4">สูตรการคำนวณ</h2>
+             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-gray-300 text-center">
+                 <p class="bg-gray-700 p-3 rounded-lg"><b>°F</b> = (°C × 9/5) + 32</p>
+                 <p class="bg-gray-700 p-3 rounded-lg"><b>°C</b> = (°F − 32) × 5/9</p>
+                 <p class="bg-gray-700 p-3 rounded-lg"><b>K</b> = °C + 273</p>
+                 <p class="bg-gray-700 p-3 rounded-lg"><b>°Ré</b> = °C × 4/5</p>
+             </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Get references to all input fields
+        const celsiusInput = document.getElementById('celsius');
+        const fahrenheitInput = document.getElementById('fahrenheit');
+        const kelvinInput = document.getElementById('kelvin');
+        const reaumurInput = document.getElementById('reaumur');
+
+        /**
+         * Converts temperature from a given unit to all other units.
+         * @param {string} fromUnit - The unit to convert from ('celsius', 'fahrenheit', 'kelvin', 'reaumur').
+         */
+        function convert(fromUnit) {
+            // Get the value from the input field that triggered the function
+            const fromValue = parseFloat(document.getElementById(fromUnit).value);
+
+            // If the input is not a number (e.g., empty), clear all fields.
+            if (isNaN(fromValue)) {
+                celsiusInput.value = '';
+                fahrenheitInput.value = '';
+                kelvinInput.value = '';
+                reaumurInput.value = '';
+                return;
+            }
+
+            let celsius;
+
+            // Step 1: Convert the input value to our base unit, Celsius.
+            switch (fromUnit) {
+                case 'celsius':
+                    celsius = fromValue;
+                    break;
+                case 'fahrenheit':
+                    celsius = (fromValue - 32) * 5 / 9;
+                    break;
+                case 'kelvin':
+                    celsius = fromValue - 273;
+                    break;
+                case 'reaumur':
+                    celsius = fromValue * 5 / 4;
+                    break;
+            }
+
+            // Step 2: Convert from Celsius to all other units.
+            const fahrenheit = (celsius * 9 / 5) + 32;
+            const kelvin = celsius + 273;
+            const reaumur = celsius * 4 / 5;
+
+            // Step 3: Update the input fields, except for the one the user is typing in.
+            // We use .toFixed(2) to round to 2 decimal places for cleaner display.
+            if (fromUnit !== 'celsius') {
+                celsiusInput.value = isFinite(celsius) ? celsius.toFixed(2) : '';
+            }
+            if (fromUnit !== 'fahrenheit') {
+                fahrenheitInput.value = isFinite(fahrenheit) ? fahrenheit.toFixed(2) : '';
+            }
+            if (fromUnit !== 'kelvin') {
+                kelvinInput.value = isFinite(kelvin) ? kelvin.toFixed(2) : '';
+            }
+            if (fromUnit !== 'reaumur') {
+                reaumurInput.value = isFinite(reaumur) ? reaumur.toFixed(2) : '';
+            }
+        }
+    </script>
+
+</body>
+</html>
+
